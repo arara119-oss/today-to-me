@@ -1,0 +1,29 @@
+packages:
+  "framer-motion": "For elegant page transitions and smooth scrolling reveals suitable for a journaling app"
+  "date-fns": "For manipulating and formatting dates for the calendar and daily views"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility to merge tailwind classes without style conflicts"
+
+images:
+  - path: "artifacts/daily-reflection/public/images/mood-peaceful.png"
+    description: "Soft blue and lavender abstract gradient mesh, very serene, calm and peaceful, elegant"
+    aspect_ratio: "1:1"
+  - path: "artifacts/daily-reflection/public/images/mood-productive.png"
+    description: "Warm amber and gold abstract geometric shapes, dynamic but elegant, high energy but refined"
+    aspect_ratio: "1:1"
+  - path: "artifacts/daily-reflection/public/images/mood-emotional.png"
+    description: "Soft rose and pink water-like abstract ripples, gentle, touching, introspective"
+    aspect_ratio: "1:1"
+  - path: "artifacts/daily-reflection/public/images/mood-healing.png"
+    description: "Sage green and soft white nature-inspired abstract, organic curves, comforting"
+    aspect_ratio: "1:1"
+  - path: "artifacts/daily-reflection/public/images/mood-tired.png"
+    description: "Deep purple and navy dark night sky abstract with a subtle soft glow, resting, quiet"
+    aspect_ratio: "1:1"
+  - path: "artifacts/daily-reflection/public/images/mood-hopeful.png"
+    description: "Warm orange and peach sunrise abstract gradient, bright, optimistic, soft light leaks"
+    aspect_ratio: "1:1"
+
+notes:
+  - App is entirely local, using localStorage for all data persistence.
+  - Using a simulated backend layer with TanStack Query to manage async state elegantly.

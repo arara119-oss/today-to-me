@@ -1,0 +1,86 @@
+Build a personal daily reflection web app for one user.
+
+The app should feel calm, warm, reflective, and visually organized. 
+It is not a team productivity app. It is a personal life dashboard and journal app.
+
+Main purpose:
+- Help the user see how they used the whole day at a glance
+- Help the user write a diary and reflect on personal growth
+- Help the user summarize thoughts, worries, conclusions, and lessons from the day
+- Help the user close the day with one encouraging sentence and one small action plan
+
+Core features:
+
+1. Daily overview section
+- A visual summary of how the day was used
+- Show the day in a simple timeline or block-style layout
+- Let the user record how time was spent, roughly and intuitively
+- It should be easy to understand at a glance
+
+2. Daily journal section
+- A space where the user can freely write about the day
+- Include structured prompts such as:
+  - What did I do today?
+  - What did I think about today?
+  - What concerns or 고민 did I have?
+  - Did I reach any conclusion?
+  - What kind of growth happened today?
+- After writing, the app should generate a clean summary view
+
+3. Reflection summary section
+- AI-style summary card that organizes:
+  - today’s growth
+  - today’s thoughts
+  - concerns/questions
+  - conclusions or unresolved issues
+- Make it look beautiful and easy to review later
+
+4. End-of-day closing section
+- A section for:
+  - one sentence to end the day
+  - one editable encouraging message
+  - one small action plan for tomorrow
+  - one self-affirmation
+  - one self-praise sentence
+- All of these should be editable by the user
+
+5. Monthly calendar section
+- Show a monthly calendar
+- Each day can store a daily reflection
+- Each day should also show a representative mood/day image selected by the user
+
+6. Fixed monthly schedule visualization
+- Some schedules repeat regularly during the month
+- Show fixed repeated schedule blocks with a connected tape-like visual element across the calendar
+- This should visually communicate recurring commitments or routines
+
+7. Daily schedule memo area
+- A simple section where the user can write the main schedule or important tasks for the day
+
+8. Daily image selection feature
+- For each day, the app should provide multiple image-style options that represent the feeling of that day
+- The user can choose one image to save as the representative image for that date
+- For now, do not use real AI image generation APIs
+- Instead, create multiple selectable visual mood cards or illustrated placeholder image styles such as:
+  - peaceful
+  - productive
+  - emotional
+  - healing
+  - tired but meaningful
+  - hopeful
+- Save the selected one as that day’s visual record
+
+Technical requirements:
+- Use React
+- Use a clean component structure
+- Use local storage so the data persists after refresh
+- Make the UI responsive
+- Use Korean text in the interface
+- Use a soft, calm, elegant design
+- Prioritize readability and emotional clarity
+- Include sample data so the app looks complete immediately
+
+Important:
+- Since no real AI API is connected yet, simulate the AI summary and recommendations using frontend logic based on the user’s inputs
+- The app should be fully usable without backend
+- Build a polished first version, not just a wireframe

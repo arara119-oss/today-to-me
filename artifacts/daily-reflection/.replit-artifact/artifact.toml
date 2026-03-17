@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "하루 마무리 일기"
+version = "1.0.0"
+id = "artifacts/daily-reflection"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 19503
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/daily-reflection run dev"
+
+[services.env]
+PORT = "19503"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/daily-reflection", "run", "build"]
+publicDir = "artifacts/daily-reflection/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
