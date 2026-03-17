@@ -43,40 +43,36 @@ export function JournalSection({
         />
       </div>
 
-      <div className="flex justify-end">
+      <Collapsible open={isGuidesOpen} onOpenChange={setIsGuidesOpen} className="border rounded-2xl bg-card/50 overflow-hidden">
+        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 hover:bg-muted/30 transition-colors">
+          <span className="text-sm font-medium text-muted-foreground">💡 쓸 내용이 막막하다면 — 가이드 질문 보기</span>
+          <ChevronDown className={cn("w-4 h-4 text-muted-foreground transition-transform duration-300", isGuidesOpen && "rotate-180")} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="px-4 pb-4 space-y-4 border-t">
+          <p className="text-xs text-muted-foreground pt-4 pb-1">아래 질문들은 참고용입니다. 위 일기에 자유롭게 써내려가세요.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {PROMPTS.map(({ label }) => (
+              <div key={label} className="px-3 py-2 rounded-xl bg-muted/40 text-sm text-foreground/70 font-serif">
+                {label}
+              </div>
+            ))}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">
+          {freeDiary.trim().length > 0 ? `${freeDiary.trim().length}자 작성됨` : "일기를 쓴 후 분석을 시작해보세요"}
+        </p>
         <button 
           onClick={onAnalyze}
           disabled={!freeDiary.trim()}
           className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-primary text-primary-foreground font-medium shadow-md hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-50 disabled:pointer-events-none disabled:hover:translate-y-0"
         >
           <Sparkles className="w-4 h-4" />
-          분석 생성하기
+          오늘 하루 분석하기
         </button>
       </div>
-
-      <Collapsible open={isGuidesOpen} onOpenChange={setIsGuidesOpen} className="mt-8 border rounded-2xl bg-card/50 overflow-hidden">
-        <CollapsibleTrigger className="flex items-center justify-between w-full p-4 hover:bg-muted/50 transition-colors">
-          <span className="font-medium text-muted-foreground">가이드 질문 보기 (선택사항)</span>
-          <ChevronDown className={cn("w-5 h-5 text-muted-foreground transition-transform duration-300", isGuidesOpen && "rotate-180")} />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="p-4 pt-0 space-y-6 border-t">
-          <div className="pt-4 space-y-6">
-            {PROMPTS.map(({ key, label }) => (
-              <div key={key} className="group">
-                <label className="block font-serif text-base text-foreground/80 mb-2">
-                  {label}
-                </label>
-                <textarea
-                  value={journal[key] || ""}
-                  onChange={(e) => onJournalChange({ ...journal, [key]: e.target.value })}
-                  placeholder="간단히 적어보세요..."
-                  className="w-full min-h-[80px] p-3 rounded-xl bg-card border border-border/50 text-base resize-y focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-muted-foreground/40"
-                />
-              </div>
-            ))}
-          </div>
-        </CollapsibleContent>
-      </Collapsible>
     </div>
   );
 }
