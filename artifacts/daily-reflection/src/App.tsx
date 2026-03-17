@@ -6,6 +6,7 @@ import { Layout } from "@/components/layout";
 import TodayPage from "@/pages/today";
 import CalendarPage from "@/pages/calendar";
 import SearchPage from "@/pages/search";
+import HistoryPage from "@/pages/history";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -22,6 +23,7 @@ function Router() {
     <Layout>
       <Switch>
         <Route path="/" component={TodayPage} />
+        <Route path="/history" component={HistoryPage} />
         <Route path="/calendar" component={CalendarPage} />
         <Route path="/search" component={SearchPage} />
         <Route component={NotFound} />

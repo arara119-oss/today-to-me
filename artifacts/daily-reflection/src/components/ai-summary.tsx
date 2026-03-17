@@ -1,49 +1,106 @@
 import { type DiaryAnalysis } from "@/lib/storage";
-import { Sparkles, Activity, MessageCircle, AlertCircle, Target, CheckCircle } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { Loader2 } from "lucide-react";
 
-export function AiSummary({ analysis, isVisible }: { analysis: DiaryAnalysis | null, isVisible: boolean }) {
-  if (!isVisible || !analysis) {
-    return null;
-  }
+interface AiSummaryProps {
+  analysis: DiaryAnalysis | null;
+  isVisible: boolean;
+  isAnalyzing: boolean;
+}
 
+export function AiSummary({ analysis, isVisible, isAnalyzing }: AiSummaryProps) {
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: "easeOut" }}
-      className="mt-12 overflow-hidden rounded-3xl border border-primary/10 bg-[#fdfaf6] shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
-    >
-      <div className="p-6 border-b border-primary/10 bg-primary/5 flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-          <Sparkles className="w-4 h-4 text-primary" />
-        </div>
-        <h3 className="font-serif text-lg font-semibold text-primary">✦ 오늘의 성찰 요약</h3>
-      </div>
+    <AnimatePresence mode="wait">
+      {isAnalyzing ? (
+        <motion.div
+          key="analyzing"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.3 }}
+          className="flex items-center justify-center gap-3 py-10 text-muted-foreground"
+        >
+          <Loader2 className="w-4 h-4 animate-spin text-primary/50" />
+          <span className="text-sm font-serif">오늘 하루를 읽고 있어요...</span>
+        </motion.div>
+      ) : isVisible && analysis ? (
+        <motion.div
+          key="result"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          className="rounded-3xl border border-[#e8e4db] bg-[#fdfaf6] overflow-hidden shadow-sm"
+        >
+          {/* Pull-quote headline — the most important output */}
+          <div className="px-8 pt-8 pb-7 border-b border-[#ede9e1]">
+            <p className="text-[11px] font-medium tracking-[0.15em] text-primary/60 uppercase mb-5">
+              오늘 하루를 한 문장으로
+            </p>
+            <blockquote className="font-serif text-[22px] sm:text-[26px] leading-[1.55] text-foreground font-medium relative pl-5 border-l-2 border-primary/30">
+              {analysis.statusSummary}
+            </blockquote>
+          </div>
 
-      <div className="p-2 sm:p-6 flex flex-col gap-1">
-        <SummaryRow icon={<Activity className="w-4 h-4" />} label="오늘의 상태" value={analysis.statusSummary} />
-        <SummaryRow icon={<MessageCircle className="w-4 h-4" />} label="드러난 감정" value={analysis.emotions.join(" · ")} />
-        <SummaryRow icon={<AlertCircle className="w-4 h-4" />} label="주요 고민" value={analysis.mainWorries} />
-        <SummaryRow icon={<Target className="w-4 h-4" />} label="의미 있는 포인트" value={analysis.meaningfulPoint} />
-        <SummaryRow icon={<CheckCircle className="w-4 h-4" />} label="결론 또는 미해결" value={analysis.conclusionOrOpen} />
-      </div>
+          {/* Detail rows */}
+          <div className="divide-y divide-[#ede9e1]/60">
+            <DetailRow
+              emoji="💭"
+              label="드러난 감정"
+              value={
+                <div className="flex flex-wrap gap-1.5">
+                  {analysis.emotions.map(e => (
+                    <span key={e} className="px-2.5 py-1 rounded-full bg-primary/8 border border-primary/15 text-xs font-medium text-primary/80">
+                      {e}
+                    </span>
+                  ))}
+                </div>
+              }
+            />
+            <DetailRow
+              emoji="🌀"
+              label="주요 고민"
+              value={analysis.mainWorries}
+            />
+            <DetailRow
+              emoji="✨"
+              label="의미 있는 포인트"
+              value={analysis.meaningfulPoint}
+            />
+            <DetailRow
+              emoji="🔖"
+              label="결론 또는 미해결"
+              value={analysis.conclusionOrOpen}
+            />
+          </div>
 
-      <div className="p-4 bg-muted/20 text-center text-xs text-muted-foreground border-t border-primary/5">
-        * 일기 내용을 바탕으로 자동 생성된 성찰입니다
-      </div>
-    </motion.div>
+          <div className="px-6 py-3 text-center text-[11px] text-muted-foreground/50 bg-muted/10 border-t border-[#ede9e1]/60">
+            일기 내용을 바탕으로 자동 생성된 성찰입니다
+          </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }
 
-function SummaryRow({ icon, label, value }: { icon: React.ReactNode, label: string, value: string }) {
+function DetailRow({
+  emoji,
+  label,
+  value,
+}: {
+  emoji: string;
+  label: string;
+  value: React.ReactNode;
+}) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6 py-4 px-4 hover:bg-black/5 rounded-2xl transition-colors">
-      <div className="flex items-center gap-2 w-36 shrink-0 text-muted-foreground">
-        {icon}
-        <span className="text-sm font-medium">{label}</span>
+    <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6 px-8 py-5">
+      <div className="flex items-center gap-2 sm:w-40 shrink-0">
+        <span className="text-base">{emoji}</span>
+        <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          {label}
+        </span>
       </div>
-      <div className="flex-1 text-foreground/90 font-serif leading-relaxed text-[15px]">
+      <div className="flex-1 font-serif text-[15px] leading-relaxed text-foreground/85">
         {value}
       </div>
     </div>
