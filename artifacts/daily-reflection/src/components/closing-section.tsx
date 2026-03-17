@@ -1,48 +1,104 @@
 import { type Closing } from "@/lib/storage";
 import { Sparkles } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const ITEMS = [
-  { key: "oneSentence" as keyof Closing, label: "오늘 하루를 마무리하는 한 문장", placeholder: "오늘은 어떤 하루였나요?" },
-  { key: "encouragement" as keyof Closing, label: "나에게 보내는 응원 메시지", placeholder: "수고한 나에게 한마디..." },
-  { key: "tomorrowPlan" as keyof Closing, label: "내일을 위한 작은 실천 계획", placeholder: "내일은 무엇을 해볼까요?" },
-  { key: "affirmation" as keyof Closing, label: "나 자신에게 전하는 확언", placeholder: "나는..." },
-  { key: "praise" as keyof Closing, label: "오늘의 자기 칭찬", placeholder: "오늘 내가 가장 잘한 점은?" },
+const FIELDS: { key: keyof Closing; label: string; placeholder: string; rows?: number }[] = [
+  {
+    key: "oneSentence",
+    label: "하루 한마디",
+    placeholder: "오늘을 한 문장으로 표현한다면...",
+    rows: 2,
+  },
+  {
+    key: "affirmation",
+    label: "자기확언",
+    placeholder: "나는 오늘도...",
+    rows: 2,
+  },
+  {
+    key: "praise",
+    label: "자기칭찬",
+    placeholder: "오늘 내가 잘한 점은...",
+    rows: 2,
+  },
+  {
+    key: "tomorrowPlan",
+    label: "내일의 작은 액션",
+    placeholder: "내일 딱 한 가지만 한다면...",
+    rows: 2,
+  },
 ];
 
-export function ClosingSection({ closing, onChange, onSuggest, hasSuggestion }: { closing: Closing, onChange: (c: Closing) => void, onSuggest: () => void, hasSuggestion: boolean }) {
-  return (
-    <div className="mt-16 pt-12 border-t">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold mb-2">하루 마무리</h2>
-          <p className="text-muted-foreground text-sm">잠들기 전, 마음을 정돈하며 하루의 문을 닫습니다.</p>
-        </div>
-        {hasSuggestion && (
-          <button 
-            onClick={onSuggest}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-sm font-medium"
-          >
-            <Sparkles className="w-4 h-4" />
-            제안 불러오기
-          </button>
-        )}
-      </div>
+interface Props {
+  closing: Closing;
+  onChange: (c: Closing) => void;
+  onSuggest: () => void;
+  hasSuggestion: boolean;
+}
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {ITEMS.map(({ key, label, placeholder }, idx) => (
-          <div key={key} className={idx === 0 ? "sm:col-span-2" : ""}>
-            <label className="block text-sm font-medium text-foreground/80 mb-2">
-              {label}
-            </label>
-            <textarea
-              value={closing[key]}
-              onChange={(e) => onChange({ ...closing, [key]: e.target.value })}
-              placeholder={placeholder}
-              className="w-full min-h-[60px] px-4 py-3 rounded-xl bg-card border border-border/50 text-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all shadow-sm resize-y"
-            />
-          </div>
+export function ClosingSection({ closing, onChange, onSuggest, hasSuggestion }: Props) {
+  return (
+    <div className="space-y-5">
+      {/* Suggest button */}
+      {hasSuggestion && (
+        <div className="flex justify-end">
+          <button
+            onClick={onSuggest}
+            className="flex items-center gap-1.5 text-xs text-[#8b6f5e] hover:text-[#6b5047] bg-[#f0e8df] hover:bg-[#e8ddd4] px-3.5 py-2 rounded-full transition-all font-medium"
+          >
+            <Sparkles className="w-3 h-3" />
+            자동으로 채워보기
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {FIELDS.map(({ key, label, placeholder, rows = 2 }) => (
+          <ClosingField
+            key={key}
+            label={label}
+            value={closing[key]}
+            placeholder={placeholder}
+            rows={rows}
+            onChange={v => onChange({ ...closing, [key]: v })}
+          />
         ))}
       </div>
+    </div>
+  );
+}
+
+function ClosingField({
+  label,
+  value,
+  placeholder,
+  rows,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder: string;
+  rows: number;
+  onChange: (v: string) => void;
+}) {
+  const isEmpty = !value.trim();
+  return (
+    <div className="rounded-2xl bg-white/60 border border-[#e8e4db] overflow-hidden transition-all hover:border-[#d4c8bc]">
+      <div className="px-4 pt-3 pb-1">
+        <label className="text-[11px] font-semibold text-[#c4a882] tracking-wide uppercase">
+          {label}
+        </label>
+      </div>
+      <textarea
+        value={value}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder}
+        rows={rows}
+        className={cn(
+          "w-full px-4 pb-4 pt-1 text-[14px] font-serif leading-relaxed bg-transparent resize-none focus:outline-none transition-colors",
+          isEmpty ? "text-[#c4b5a5] placeholder:text-[#d5ccc4]" : "text-[#3d2e25] placeholder:text-[#d5ccc4]"
+        )}
+      />
     </div>
   );
 }

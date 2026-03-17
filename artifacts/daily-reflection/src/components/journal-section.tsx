@@ -1,110 +1,81 @@
-import { type Journal } from "@/lib/storage";
-import { ChevronDown, RefreshCw, Loader2 } from "lucide-react";
+import { ChevronDown, Loader2, RefreshCw } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const PROMPTS = [
-  "오늘 무엇을 했나요?",
-  "오늘 무엇을 생각했나요?",
-  "어떤 감정이 많이 느껴졌나요?",
-  "오늘 어떤 고민이 있었나요?",
-  "오늘 어떤 성장이 있었나요?",
+  "오늘 무슨 일이 있었나요?",
+  "어떤 감정이 많이 올라왔나요?",
+  "무엇이 마음에 걸렸나요?",
+  "오늘 가장 인상 깊었던 순간은?",
+  "내 안에서 어떤 변화가 있었나요?",
 ];
 
-interface JournalSectionProps {
+interface Props {
   freeDiary: string;
-  journal: Journal;
-  onChange: (diary: string) => void;
-  onJournalChange: (j: Journal) => void;
+  onChange: (v: string) => void;
   isAnalyzing: boolean;
   hasAnalysis: boolean;
   onReanalyze: () => void;
 }
 
-export function JournalSection({
-  freeDiary,
-  onChange,
-  isAnalyzing,
-  hasAnalysis,
-  onReanalyze,
-}: JournalSectionProps) {
-  const [isGuidesOpen, setIsGuidesOpen] = useState(false);
+export function JournalSection({ freeDiary, onChange, isAnalyzing, hasAnalysis, onReanalyze }: Props) {
+  const [open, setOpen] = useState(false);
   const charCount = freeDiary.trim().length;
   const isLongEnough = charCount >= 20;
 
   return (
-    <div className="space-y-5">
-      {/* Section heading */}
-      <div>
-        <h2 className="font-serif text-2xl font-semibold mb-1">오늘의 일기</h2>
-        <p className="text-muted-foreground text-sm">
-          자유롭게 써내려가세요 — 쓰고 나면 앱이 자동으로 오늘을 읽어드립니다
-        </p>
-      </div>
+    <div className="space-y-4">
+      <textarea
+        value={freeDiary}
+        onChange={e => onChange(e.target.value)}
+        placeholder="오늘 하루를 자유롭게 써내려가세요.&#10;무엇을 했는지, 어떤 감정이었는지, 어떤 생각이 들었는지...&#10;형식 없이, 편하게."
+        className="w-full min-h-[280px] p-6 rounded-3xl bg-white/70 border border-[#e8e4db] text-[#3d2e25] text-[16px] leading-[1.95] font-serif resize-y focus:outline-none focus:ring-2 focus:ring-[#c4a882]/30 focus:bg-white transition-all placeholder:text-[#c4b5a5]/60 shadow-[0_2px_16px_rgba(139,111,94,0.06)]"
+      />
 
-      {/* Main textarea */}
-      <div className="relative">
-        <textarea
-          value={freeDiary}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="오늘 하루를 자유롭게 써내려가세요. 무엇을 했는지, 어떤 감정이었는지, 무슨 생각이 들었는지... 형식 없이 편하게."
-          className="w-full min-h-[320px] p-7 rounded-3xl bg-[#fdfbf7] border border-[#e8e4db] text-foreground text-[17px] leading-[1.9] font-serif resize-y focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-[inset_0_2px_14px_rgba(0,0,0,0.025)] placeholder:text-muted-foreground/35"
-        />
-      </div>
-
-      {/* Status bar below textarea */}
+      {/* Status + char count row */}
       <div className="flex items-center justify-between px-1">
-        <div className="flex items-center gap-3">
-          {/* Analysis status */}
+        <div>
           {isAnalyzing ? (
-            <span className="flex items-center gap-1.5 text-xs text-primary/70">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              일기를 읽는 중...
+            <span className="flex items-center gap-1.5 text-xs text-[#8b6f5e]/70">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              읽는 중이에요...
             </span>
           ) : hasAnalysis && isLongEnough ? (
             <button
               onClick={onReanalyze}
-              className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+              className="flex items-center gap-1 text-xs text-[#b5a396] hover:text-[#8b6f5e] transition-colors"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
-              다시 분석하기
+              <RefreshCw className="w-3 h-3" />
+              다시 정리하기
             </button>
           ) : !isLongEnough && charCount > 0 ? (
-            <span className="text-xs text-muted-foreground/60">
-              조금 더 써주시면 분석이 시작됩니다
-            </span>
+            <span className="text-xs text-[#c4b5a5]">조금 더 써주시면 자동으로 정리해드려요</span>
           ) : null}
         </div>
-
-        {/* Char count */}
-        <span className={cn(
-          "text-xs transition-colors",
-          charCount === 0 ? "text-muted-foreground/30" : "text-muted-foreground/60"
-        )}>
-          {charCount > 0 ? `${charCount.toLocaleString()}자` : ""}
-        </span>
+        {charCount > 0 && (
+          <span className="text-[11px] text-[#c4b5a5]">{charCount.toLocaleString()}자</span>
+        )}
       </div>
 
-      {/* Optional prompt chips — collapsed by default */}
-      <Collapsible open={isGuidesOpen} onOpenChange={setIsGuidesOpen}>
-        <CollapsibleTrigger className="flex items-center gap-2 text-xs text-muted-foreground/70 hover:text-muted-foreground transition-colors py-1">
-          <ChevronDown className={cn("w-3.5 h-3.5 transition-transform duration-200", isGuidesOpen && "rotate-180")} />
-          <span>무엇을 써야 할지 막막하다면</span>
+      {/* Optional guide prompts */}
+      <Collapsible open={open} onOpenChange={setOpen}>
+        <CollapsibleTrigger className="flex items-center gap-1.5 text-xs text-[#c4b5a5] hover:text-[#8b6f5e] transition-colors py-1">
+          <ChevronDown className={cn("w-3 h-3 transition-transform duration-200", open && "rotate-180")} />
+          뭘 써야 할지 막막하다면
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="flex flex-wrap gap-2 pt-3">
-            {PROMPTS.map((label) => (
-              <span
-                key={label}
-                className="px-3 py-1.5 rounded-full bg-muted/50 text-xs text-foreground/60 font-serif border border-border/30"
+          <div className="flex flex-wrap gap-2 pt-3 pb-1">
+            {PROMPTS.map(p => (
+              <span key={p}
+                className="px-3 py-1.5 rounded-full bg-[#f5f0e8] text-xs text-[#8b6f5e] font-serif border border-[#e8e0d5]"
               >
-                {label}
+                {p}
               </span>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground/50 mt-2 pl-1">
-            이 질문들을 참고해 위 공간에 자유롭게 적어보세요.
+          <p className="text-[11px] text-[#c4b5a5] mt-2 pl-1">
+            이 질문들을 힌트 삼아 위 공간에 자유롭게 적어보세요.
           </p>
         </CollapsibleContent>
       </Collapsible>
