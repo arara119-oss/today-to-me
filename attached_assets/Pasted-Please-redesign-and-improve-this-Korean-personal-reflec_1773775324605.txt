@@ -1,0 +1,90 @@
+Please redesign and improve this Korean personal reflection app based on the following feedback.
+
+Main problem:
+The app currently feels too structured and not natural enough for real daily journaling.
+I want it to feel more like a real diary + reflection assistant.
+
+Please make these changes:
+
+1. Add a true diary writing area
+- Add a large free-writing journal section where the user can write naturally in paragraph form
+- This should be the main input area of the day
+- The user should not be forced to separate everything manually before writing
+- Keep optional guided prompts, but make free writing the default
+
+2. Add diary search
+- Add a search feature so the user can search past diary entries by keyword
+- The user should be able to search words, emotions, concerns, or topics from previous entries
+- Show search results clearly with date, short preview, and representative sticker/mood symbol
+
+3. Replace vague daily image concept with more symbolic daily stickers
+- The current daily image idea feels too vague and does not help the user immediately remember the day
+- Instead of unclear mood images, create a more symbolic visual system using:
+  - emoji-like mood icons
+  - sticker-style badges
+  - simple symbolic cards
+- Each day should have 1 representative daily symbol that helps the user remember the feeling of the day at a glance
+- Example categories:
+  평온함 / 몰입 / 감정기복 / 회복 / 뿌듯함 / 혼란 / 감사 / 버팀 / 희망
+- Make the visuals more immediate, recognizable, and memorable
+
+4. Automatic diary analysis from free writing
+- After the user writes a free diary entry, the app should automatically analyze it and generate a reflection summary
+- The user should not need to manually split everything into separate fields first
+- Based on the diary text, the app should infer and display:
+  - 오늘의 상태
+  - 오늘 많이 드러난 감정
+  - 오늘의 주요 고민
+  - 오늘의 의미 있는 포인트
+  - 오늘의 결론 또는 아직 풀리지 않은 부분
+- Since no real AI API is connected yet, simulate this intelligently with frontend logic using keyword detection, text patterns, emotional tags, and summary rules
+
+5. Add objective “today status” card
+- Create a card that summarizes the user’s day in a more objective tone
+- Example:
+  “오늘은 해야 할 일을 끝까지 붙들며 버텨낸 하루였습니다.”
+  “감정의 흔들림은 있었지만, 생각을 정리하려는 태도가 드러난 하루였습니다.”
+- This should feel warm but slightly more objective than the user’s original diary
+
+6. Improve the daily closing section
+- Keep:
+  - 하루 마무리 한마디
+  - 자기확언
+  - 자기칭찬
+  - 내일의 작은 액션플랜
+- But allow the app to suggest draft versions automatically based on the diary analysis
+- The user should be able to edit them freely
+
+7. Improve data model
+- Save each date with:
+  - free diary text
+  - auto-generated summary
+  - selected daily sticker/symbol
+  - daily schedule memo
+  - closing message
+  - self-affirmation
+  - self-praise
+  - tomorrow action plan
+
+8. Improve UI flow
+- The natural order should be:
+  1. 오늘 일정 간단 메모
+  2. 자유 일기 쓰기
+  3. 자동 분석 결과 보기
+  4. 대표 스티커 선택
+  5. 하루 마무리 문장 다듬기
+- Make the experience feel emotionally natural and easy
+
+9. Keep technical requirements
+- React
+- Korean UI
+- localStorage persistence
+- responsive design
+- clean component structure
+
+10. Design direction
+- Warm, calm, reflective, elegant
+- Not corporate
+- Not too cute
+- Use soft spacing, rounded cards, clear hierarchy
+- The sticker/mood system should feel symbolic and memorable

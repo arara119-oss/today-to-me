@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Layout } from "@/components/layout";
 import TodayPage from "@/pages/today";
 import CalendarPage from "@/pages/calendar";
+import SearchPage from "@/pages/search";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -22,6 +23,7 @@ function Router() {
       <Switch>
         <Route path="/" component={TodayPage} />
         <Route path="/calendar" component={CalendarPage} />
+        <Route path="/search" component={SearchPage} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

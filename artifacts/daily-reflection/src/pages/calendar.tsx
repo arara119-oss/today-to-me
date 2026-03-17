@@ -6,14 +6,9 @@ import { useMonthRecords, useRecurringSchedules } from "@/hooks/use-reflection";
 import { cn } from "@/lib/utils";
 import { Link } from "wouter";
 
-// Map mood to basic background color for calendar dot
-const MOOD_COLORS: Record<string, string> = {
-  peaceful: "bg-blue-400",
-  productive: "bg-amber-400",
-  emotional: "bg-rose-400",
-  healing: "bg-emerald-400",
-  tired: "bg-indigo-400",
-  hopeful: "bg-orange-400"
+const STICKER_EMOJIS: Record<string, string> = {
+  "평온함": "🌿", "몰입": "🔥", "감정기복": "🌊", "회복": "🌱",
+  "뿌듯함": "✨", "혼란": "🌀", "감사": "🙏", "버팀": "🪨", "희망": "🌅"
 };
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -93,7 +88,7 @@ export default function CalendarPage() {
                   isToday && "bg-primary/5"
                 )}
               >
-                <div className="flex justify-between items-start mb-2">
+                <div className="flex flex-col items-center justify-start mb-2 pt-1 gap-1">
                   <span className={cn(
                     "w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium",
                     isToday ? "bg-primary text-primary-foreground" : "text-foreground"
@@ -101,8 +96,10 @@ export default function CalendarPage() {
                     {format(day, 'd')}
                   </span>
                   
-                  {record?.mood && (
-                    <div className={cn("w-3 h-3 rounded-full shadow-sm", MOOD_COLORS[record.mood])} />
+                  {record?.sticker && (
+                    <span className="text-xl" title={record.sticker}>
+                      {STICKER_EMOJIS[record.sticker]}
+                    </span>
                   )}
                 </div>
 
@@ -118,7 +115,7 @@ export default function CalendarPage() {
                 </div>
 
                 {/* Snippet / Link */}
-                {record?.closing.oneSentence && (
+                {record?.closing?.oneSentence && (
                   <Link href="/">
                     <div className="text-[10px] leading-tight text-muted-foreground line-clamp-3 p-1.5 rounded bg-muted/30 hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer cursor-alias">
                       {record.closing.oneSentence}

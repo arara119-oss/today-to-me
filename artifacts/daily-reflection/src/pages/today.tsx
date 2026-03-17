@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { useDailyRecord, useSaveRecord } from "@/hooks/use-reflection";
@@ -6,12 +6,12 @@ import { TimeBlocks } from "@/components/time-blocks";
 import { JournalSection } from "@/components/journal-section";
 import { AiSummary } from "@/components/ai-summary";
 import { ClosingSection } from "@/components/closing-section";
-import { MoodSelector } from "@/components/mood-selector";
+import { StickerSelector } from "@/components/sticker-selector";
 import { storage } from "@/lib/storage";
+import { analyzeDiary, suggestClosing } from "@/lib/analyze";
 import { Save, Loader2, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Fixed date for the sake of the mockup to show seeded data
 const TODAY = "2026-03-17"; 
 
 export default function TodayPage() {
@@ -20,6 +20,7 @@ export default function TodayPage() {
   
   const [record, setRecord] = useState(initialRecord);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     storage.seedSampleData();
@@ -31,15 +32,54 @@ export default function TodayPage() {
     }
   }, [initialRecord, record]);
 
-  const handleSave = () => {
-    if (!record) return;
+  // Auto-save logic
+  useEffect(() => {
+    if (!record || !initialRecord) return;
+    
+    // Only auto-save if something changed
+    if (JSON.stringify(record) !== JSON.stringify(initialRecord)) {
+      if (timerRef.current) clearTimeout(timerRef.current);
+      
+      timerRef.current = setTimeout(() => {
+        handleSave(record);
+      }, 2000);
+    }
+    
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [record, initialRecord]);
+
+  const handleSave = (recordToSave = record) => {
+    if (!recordToSave) return;
     setSaveStatus("saving");
-    saveMutation.mutate(record, {
+    saveMutation.mutate(recordToSave, {
       onSuccess: () => {
         setSaveStatus("saved");
         setTimeout(() => setSaveStatus("idle"), 2000);
       }
     });
+  };
+
+  const handleAnalyze = () => {
+    if (!record?.freeDiary) return;
+    
+    const analysis = analyzeDiary(record.freeDiary);
+    setRecord(prev => prev ? { 
+      ...prev, 
+      analysis, 
+      summaryGenerated: true 
+    } : prev);
+  };
+
+  const handleSuggestClosing = () => {
+    if (!record?.analysis) return;
+    
+    const suggested = suggestClosing(record.analysis, record.closing);
+    setRecord(prev => prev ? {
+      ...prev,
+      closing: suggested
+    } : prev);
   };
 
   if (isLoading || !record) {
@@ -63,7 +103,7 @@ export default function TodayPage() {
           </h1>
         </div>
         <button 
-          onClick={handleSave}
+          onClick={() => handleSave(record)}
           disabled={saveStatus === "saving"}
           className={cn(
             "flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all w-fit",
@@ -81,7 +121,7 @@ export default function TodayPage() {
 
       {/* Main Memo */}
       <div className="mb-12">
-        <label className="block text-sm font-medium text-muted-foreground mb-3">오늘의 중요 일정 메모</label>
+        <label className="block text-sm font-medium text-muted-foreground mb-3">오늘 일정 간단 메모</label>
         <textarea
           value={record.memo}
           onChange={e => setRecord({ ...record, memo: e.target.value })}
@@ -90,36 +130,40 @@ export default function TodayPage() {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+      <div className="space-y-16">
+        <JournalSection 
+          freeDiary={record.freeDiary || ""}
+          journal={record.journal} 
+          onChange={freeDiary => setRecord({ ...record, freeDiary })} 
+          onJournalChange={journal => setRecord({ ...record, journal })}
+          onAnalyze={handleAnalyze}
+        />
         
-        {/* Left Column */}
-        <div className="lg:col-span-5 space-y-12">
+        <AiSummary 
+          analysis={record.analysis}
+          isVisible={record.summaryGenerated}
+        />
+
+        <StickerSelector 
+          selected={record.sticker} 
+          onSelect={sticker => setRecord({ ...record, sticker })} 
+        />
+
+        <ClosingSection 
+          closing={record.closing}
+          onChange={closing => setRecord({ ...record, closing })}
+          onSuggest={handleSuggestClosing}
+          hasSuggestion={!!record.analysis}
+        />
+
+        <div className="pt-16 border-t mt-16">
+          <div className="mb-6">
+            <h3 className="font-serif text-xl font-semibold mb-2">시간 기록 (선택)</h3>
+            <p className="text-muted-foreground text-sm">오늘 하루를 어떻게 보냈는지 시간대별로 기록해보세요.</p>
+          </div>
           <TimeBlocks 
             blocks={record.timeBlocks} 
             onChange={blocks => setRecord({ ...record, timeBlocks: blocks })} 
-          />
-          <MoodSelector 
-            selected={record.mood} 
-            onSelect={mood => setRecord({ ...record, mood })} 
-          />
-        </div>
-
-        {/* Right Column */}
-        <div className="lg:col-span-7">
-          <JournalSection 
-            journal={record.journal} 
-            onChange={journal => setRecord({ ...record, journal })} 
-          />
-          
-          <AiSummary 
-            journal={record.journal}
-            isGenerated={record.summaryGenerated}
-            onGenerate={() => setRecord({ ...record, summaryGenerated: true })}
-          />
-
-          <ClosingSection 
-            closing={record.closing}
-            onChange={closing => setRecord({ ...record, closing })}
           />
         </div>
       </div>

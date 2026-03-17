@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { Calendar, BookOpen, PenLine } from "lucide-react";
+import { Calendar, BookOpen, PenLine, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 
@@ -18,6 +18,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <Link href="/calendar" className={cn("flex flex-col items-center gap-1", location === "/calendar" ? "text-primary" : "text-muted-foreground")}>
           <Calendar className="w-5 h-5" />
           <span className="text-xs font-medium">월간</span>
+        </Link>
+        <Link href="/search" className={cn("flex flex-col items-center gap-1", location === "/search" ? "text-primary" : "text-muted-foreground")}>
+          <Search className="w-5 h-5" />
+          <span className="text-xs font-medium">검색</span>
         </Link>
       </div>
 
@@ -48,6 +52,16 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             <Calendar className="w-5 h-5" />
             <span>월간 캘린더</span>
+          </Link>
+          <Link 
+            href="/search" 
+            className={cn(
+              "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300", 
+              location === "/search" ? "bg-primary/10 text-primary font-medium shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+            )}
+          >
+            <Search className="w-5 h-5" />
+            <span>검색</span>
           </Link>
         </nav>
 

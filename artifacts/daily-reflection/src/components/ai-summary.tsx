@@ -1,77 +1,51 @@
-import { type Journal } from "@/lib/storage";
-import { Sparkles } from "lucide-react";
+import { type DiaryAnalysis } from "@/lib/storage";
+import { Sparkles, Activity, MessageCircle, AlertCircle, Target, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
-export function AiSummary({ journal, isGenerated, onGenerate }: { journal: Journal, isGenerated: boolean, onGenerate: () => void }) {
-  
-  if (!isGenerated) {
-    return (
-      <div className="mt-12 p-8 rounded-3xl bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10 flex flex-col items-center justify-center text-center space-y-4">
-        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-          <Sparkles className="w-6 h-6 text-primary" />
-        </div>
-        <h3 className="font-serif text-xl font-medium">오늘의 성찰 요약</h3>
-        <p className="text-muted-foreground text-sm max-w-sm">
-          작성하신 일기를 바탕으로 오늘 하루의 의미를 예쁘게 정리해 드립니다.
-        </p>
-        <button 
-          onClick={onGenerate}
-          className="mt-4 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-medium shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-        >
-          요약 생성하기
-        </button>
-      </div>
-    );
+export function AiSummary({ analysis, isVisible }: { analysis: DiaryAnalysis | null, isVisible: boolean }) {
+  if (!isVisible || !analysis) {
+    return null;
   }
 
-  // Simulated content generation based on inputs
-  const combinedThoughts = [journal.didToday, journal.thoughtAbout].filter(Boolean).join(" ");
-  
   return (
     <motion.div 
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="mt-12 relative overflow-hidden rounded-3xl p-8 border bg-card shadow-xl"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
+      className="mt-12 overflow-hidden rounded-3xl border border-primary/10 bg-[#fdfaf6] shadow-[0_8px_30px_rgb(0,0,0,0.04)]"
     >
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-48 h-48 bg-accent/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
-      
-      <div className="relative z-10 flex items-center gap-3 mb-8 pb-6 border-b border-border/50">
-        <Sparkles className="w-6 h-6 text-primary" />
-        <h3 className="font-serif text-2xl font-semibold">오늘의 성찰 요약</h3>
+      <div className="p-6 border-b border-primary/10 bg-primary/5 flex items-center gap-3">
+        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+          <Sparkles className="w-4 h-4 text-primary" />
+        </div>
+        <h3 className="font-serif text-lg font-semibold text-primary">✦ 오늘의 성찰 요약</h3>
       </div>
 
-      <div className="space-y-8 relative z-10">
-        <div>
-          <h4 className="text-sm font-bold text-primary tracking-wider uppercase mb-2">오늘의 생각</h4>
-          <p className="text-foreground/90 leading-relaxed">
-            {combinedThoughts || "특별히 기록된 생각이 없습니다."}
-          </p>
-        </div>
+      <div className="p-2 sm:p-6 flex flex-col gap-1">
+        <SummaryRow icon={<Activity className="w-4 h-4" />} label="오늘의 상태" value={analysis.statusSummary} />
+        <SummaryRow icon={<MessageCircle className="w-4 h-4" />} label="드러난 감정" value={analysis.emotions.join(" · ")} />
+        <SummaryRow icon={<AlertCircle className="w-4 h-4" />} label="주요 고민" value={analysis.mainWorries} />
+        <SummaryRow icon={<Target className="w-4 h-4" />} label="의미 있는 포인트" value={analysis.meaningfulPoint} />
+        <SummaryRow icon={<CheckCircle className="w-4 h-4" />} label="결론 또는 미해결" value={analysis.conclusionOrOpen} />
+      </div>
 
-        <div>
-          <h4 className="text-sm font-bold text-accent tracking-wider uppercase mb-2">고민과 질문</h4>
-          <p className="text-foreground/90 leading-relaxed italic border-l-2 border-accent/30 pl-4">
-            {journal.concerns || "오늘은 평온한 하루였습니다."}
-          </p>
-        </div>
-
-        <div>
-          <h4 className="text-sm font-bold text-blue-500 tracking-wider uppercase mb-2">결론 및 미해결 과제</h4>
-          <p className="text-foreground/90 leading-relaxed">
-            {journal.conclusion || "아직 결론을 내리지 못한 부분도 내일의 나에게 맡겨봅니다."}
-          </p>
-        </div>
-
-        <div className="bg-primary/5 p-6 rounded-2xl">
-          <h4 className="text-sm font-bold text-primary tracking-wider uppercase mb-2 flex items-center gap-2">
-            🌱 오늘의 성장
-          </h4>
-          <p className="text-foreground/90 font-medium">
-            {journal.growth || "하루를 무사히 보낸 것만으로도 훌륭한 성장입니다."}
-          </p>
-        </div>
+      <div className="p-4 bg-muted/20 text-center text-xs text-muted-foreground border-t border-primary/5">
+        * 일기 내용을 바탕으로 자동 생성된 성찰입니다
       </div>
     </motion.div>
+  );
+}
+
+function SummaryRow({ icon, label, value }: { icon: React.ReactNode, label: string, value: string }) {
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-6 py-4 px-4 hover:bg-black/5 rounded-2xl transition-colors">
+      <div className="flex items-center gap-2 w-36 shrink-0 text-muted-foreground">
+        {icon}
+        <span className="text-sm font-medium">{label}</span>
+      </div>
+      <div className="flex-1 text-foreground/90 font-serif leading-relaxed text-[15px]">
+        {value}
+      </div>
+    </div>
   );
 }
