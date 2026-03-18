@@ -1,0 +1,170 @@
+Please review the current app carefully and compare it against these required features. 
+Keep all existing good parts, but add or improve anything missing.
+
+App identity:
+- Title: "오늘, 나에게"
+- Tone: warm, calm, cute, tidy, and personal
+- This should feel like a gentle daily reflection journal, not a productivity dashboard
+
+Please make sure the app includes all of the following:
+
+1. Core structure
+Simplify the app into these main flows:
+- 오늘 한눈에 보기
+- 자유 일기 쓰기
+- 자동 분석 결과 보기
+- 하루 마무리
+- 월간 캘린더
+- 지난 기록 검색 / 다시보기
+
+2. Title and header
+- Use "오늘, 나에게" consistently
+- Add a soft subtitle such as:
+  "오늘을 천천히 돌아보는 시간"
+- Add a gentle daily greeting under the title
+
+3. Free diary writing as the main input
+- The main writing experience should be a large free-writing diary area
+- Structured fields should not be required before writing
+- The experience should feel like:
+  "I write naturally first, then the app helps me understand the day."
+
+4. Automatic diary analysis
+After the user writes a diary entry, automatically generate:
+- 오늘의 상태
+- 주요 감정
+- 주요 고민
+- 의미 있는 포인트
+- 오늘의 결론 또는 아직 남아 있는 질문
+- 오늘의 한 줄 요약
+
+Important:
+- The user should not have to manually divide everything into categories first
+- Simulate AI analysis with frontend logic if no real API is connected
+
+5. End-of-day closing section
+Include editable fields for:
+- 하루 마무리 한마디
+- 첨삭 제안
+- 자기확언
+- 자기칭찬
+- 내일의 작은 액션플랜
+
+The app should also suggest draft versions automatically based on the diary content.
+
+6. Mood sticker system
+Create a warm and memorable sticker system:
+- one representative sticker per day
+- use emoji + short Korean label
+- make it quick and easy to choose
+
+Include a richer set of mood stickers, around 15 total, grouped into categories such as:
+- 안정/편안
+- 긍정/에너지
+- 몰입/집중
+- 감정의 흔들림
+- 버팀/힘듦
+- 회복/정리
+
+Suggested examples:
+🌿 차분
+🌸 감사
+🍵 여유
+☀️ 가벼움
+✨ 희망
+🏁 뿌듯
+🔥 몰입
+⚡ 바쁨
+📌 집중
+🌧 복잡
+💭 생각 많음
+🫧 예민
+🪨 버팀
+🌙 지침
+🌱 회복
+🧹 정리됨
+
+Also:
+- suggest 2~3 likely stickers automatically from diary text
+- still allow manual selection
+
+7. Daily schedule area
+- Include a simple schedule/task memo for the day
+- Keep it lightweight and practical
+
+8. Search function
+Add a search feature for past diary entries:
+- search by keyword
+- show date
+- show short preview
+- show representative sticker
+- allow the user to revisit old entries easily
+
+9. Monthly calendar improvements
+Make the calendar a meaningful overview of the month.
+
+For each day cell, show only compact information:
+- date
+- one representative mood sticker
+- one small daily usage visualization
+
+Do NOT make the calendar text-heavy.
+
+10. Daily usage visualization in the monthly calendar
+Show a compact visual summary of how the day was used, using a tiny segmented bar or strip.
+
+Use 3~4 categories such as:
+- 일/집중
+- 사람/관계
+- 휴식/회복
+- 정리/성찰
+
+This should help the user understand life patterns across the month at a glance.
+
+11. Keep the calendar clean
+- No long diary text inside calendar cells
+- Detailed content appears only when clicking a date
+- Calendar should feel tidy, cute, warm, and practical
+
+12. History / archive view
+Add a “지난 기록” or archive screen where old entries can be browsed as cards:
+- date
+- sticker
+- one-line summary
+- short preview
+
+13. Design direction
+Please improve the visual style so it feels:
+- clean
+- warm
+- tidy
+- slightly cute
+- not childish
+- not corporate
+
+Use:
+- soft beige / light pink / light green palette
+- rounded cards
+- subtle shadows
+- generous spacing
+- short friendly Korean labels
+
+14. Reduce clutter
+If the interface feels busy:
+- combine similar sections
+- hide less important details until needed
+- prioritize emotional clarity over feature density
+
+15. Technical requirements
+- React
+- Korean UI
+- localStorage persistence
+- responsive design
+- clean component structure
+- fully usable without backend
+
+Final goal:
+The app should feel like this:
+"오늘, 나에게.
+I write naturally, the app gently understands my day, 
+and I can look back on my month with warmth and clarity."

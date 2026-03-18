@@ -5,7 +5,7 @@ import { useDailyRecord, useSaveRecord } from "@/hooks/use-reflection";
 import { JournalSection } from "@/components/journal-section";
 import { AiSummary } from "@/components/ai-summary";
 import { ClosingSection } from "@/components/closing-section";
-import { StickerSelector } from "@/components/sticker-selector";
+import { StickerSelector, suggestStickers } from "@/components/sticker-selector";
 import { storage } from "@/lib/storage";
 import { analyzeDiary, suggestClosing } from "@/lib/analyze";
 import { Loader2, Check } from "lucide-react";
@@ -16,10 +16,19 @@ const TODAY = "2026-03-17";
 const MIN_LENGTH = 20;
 const ANALYZE_DELAY = 2500;
 
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 6)  return "늦은 밤에도 나를 돌보는 시간을 가지고 있군요 🌙";
+  if (h < 12) return "좋은 아침이에요. 오늘도 천천히 시작해봐요 ☀️";
+  if (h < 17) return "오후도 잘 지내고 있나요? 잠깐 멈춰봐요 🍵";
+  if (h < 21) return "하루가 저물고 있어요. 오늘을 돌아볼 시간이에요 🌿";
+  return "오늘 하루 수고 많았어요. 천천히 마무리해봐요 ✦";
+}
+
 function StepLabel({ n, title }: { n: number; title: string }) {
   return (
     <div className="flex items-center gap-2.5 mb-5">
-      <span className="w-6 h-6 rounded-full bg-[#e8ddd4] text-[#8b6f5e] text-[11px] font-bold flex items-center justify-center shrink-0">
+      <span className="w-6 h-6 rounded-full bg-[#ede5db] text-[#8b6f5e] text-[11px] font-bold flex items-center justify-center shrink-0">
         {n}
       </span>
       <h2 className="font-serif text-xl font-semibold text-[#3d2e25]">{title}</h2>
@@ -44,7 +53,7 @@ export default function TodayPage() {
     if (initialRecord && !record) setRecord(initialRecord);
   }, [initialRecord, record]);
 
-  // Auto-save
+  // Auto-save 2 s after any change
   useEffect(() => {
     if (!record || !initialRecord) return;
     if (JSON.stringify(record) === JSON.stringify(initialRecord)) return;
@@ -53,7 +62,7 @@ export default function TodayPage() {
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current); };
   }, [record]);
 
-  // Auto-analyze on diary text change
+  // Auto-analyze 2.5 s after diary text changes
   useEffect(() => {
     if (!record) return;
     const text = record.freeDiary ?? "";
@@ -66,7 +75,7 @@ export default function TodayPage() {
         const analysis = analyzeDiary(text);
         setRecord(prev => prev ? { ...prev, analysis, summaryGenerated: true } : prev);
         setIsAnalyzing(false);
-      }, 650);
+      }, 700);
     }, ANALYZE_DELAY);
 
     return () => { if (analyzeTimer.current) clearTimeout(analyzeTimer.current); };
@@ -79,7 +88,7 @@ export default function TodayPage() {
       onSuccess: () => {
         setSaveStatus("saved");
         setTimeout(() => setSaveStatus("idle"), 2000);
-      }
+      },
     });
   };
 
@@ -90,7 +99,7 @@ export default function TodayPage() {
       const analysis = analyzeDiary(record.freeDiary);
       setRecord(prev => prev ? { ...prev, analysis, summaryGenerated: true } : prev);
       setIsAnalyzing(false);
-    }, 650);
+    }, 700);
   };
 
   const handleSuggestClosing = () => {
@@ -108,46 +117,53 @@ export default function TodayPage() {
   }
 
   const dateObj = new Date(record.date);
+  const suggestedStickerIds = record.analysis ? suggestStickers(record.analysis) : [];
 
   return (
-    <div className="space-y-0">
-      {/* Page header */}
-      <header className="flex items-end justify-between mb-10 pb-7 border-b border-[#e8e4db]">
-        <div>
-          <p className="text-[11px] font-medium tracking-[0.18em] text-[#c4a882] uppercase mb-1.5">
-            {format(dateObj, 'yyyy년 M월', { locale: ko })}
-          </p>
-          <h1 className="text-4xl sm:text-[42px] font-serif font-bold text-[#3d2e25] leading-none">
-            {format(dateObj, 'd일 EEEE', { locale: ko })}
-          </h1>
+    <div>
+      {/* ── Page header ───────────────────────────────────────────────────── */}
+      <header className="mb-10 pb-7 border-b border-[#e8e4db]">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-semibold tracking-[0.18em] text-[#c4a882] uppercase mb-2">
+              {format(dateObj, 'yyyy년 M월', { locale: ko })}
+            </p>
+            <h1 className="text-4xl sm:text-[44px] font-serif font-bold text-[#3d2e25] leading-[1.1] mb-3">
+              {format(dateObj, 'd일 EEEE', { locale: ko })}
+            </h1>
+            <p className="text-[13px] text-[#b5a396] font-serif leading-snug">
+              오늘을 천천히 돌아보는 시간
+            </p>
+          </div>
+          <button
+            onClick={() => doSave(record)}
+            disabled={saveStatus === "saving"}
+            className={cn(
+              "shrink-0 flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all mt-1",
+              saveStatus === "saved"
+                ? "bg-[#d4ecd4] text-[#4a8a4a]"
+                : "bg-[#f0e8df] text-[#8b6f5e] hover:bg-[#e8ddd4]"
+            )}
+          >
+            {saveStatus === "saving" && <Loader2 className="w-3 h-3 animate-spin" />}
+            {saveStatus === "saved" && <Check className="w-3 h-3" />}
+            {saveStatus === "saving" ? "저장 중" : saveStatus === "saved" ? "저장됨" : "저장하기"}
+          </button>
         </div>
 
-        {/* Save indicator */}
-        <button
-          onClick={() => doSave(record)}
-          disabled={saveStatus === "saving"}
-          className={cn(
-            "flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium transition-all",
-            saveStatus === "saved"
-              ? "bg-[#d4ecd4] text-[#4a8a4a]"
-              : "bg-[#f0e8df] text-[#8b6f5e] hover:bg-[#e8ddd4]"
-          )}
-        >
-          {saveStatus === "saving" ? <Loader2 className="w-3 h-3 animate-spin" /> :
-           saveStatus === "saved" ? <Check className="w-3 h-3" /> : null}
-          {saveStatus === "saving" ? "저장 중" :
-           saveStatus === "saved" ? "저장됨" : "저장하기"}
-        </button>
+        {/* Daily greeting */}
+        <div className="mt-4 px-4 py-3 rounded-2xl bg-[#fdf5ec] border border-[#ede5d8]">
+          <p className="text-[13px] text-[#9a7a6a] font-serif">{greeting()}</p>
+        </div>
       </header>
 
-      {/* ─── Step 1: 오늘 한눈에 보기 ─── */}
+      {/* ── Step 1: 오늘 한눈에 보기 ─────────────────────────────────────── */}
       <section className="mb-14">
         <StepLabel n={1} title="오늘 한눈에 보기" />
 
-        {/* Schedule memo */}
         <div className="mb-5">
           <label className="block text-[11px] font-semibold text-[#c4a882] uppercase tracking-wide mb-2">
-            오늘 일정
+            오늘 일정 메모
           </label>
           <textarea
             value={record.memo}
@@ -158,24 +174,24 @@ export default function TodayPage() {
           />
         </div>
 
-        {/* Mood sticker — compact */}
         <div>
-          <label className="block text-[11px] font-semibold text-[#c4a882] uppercase tracking-wide mb-2.5">
+          <label className="block text-[11px] font-semibold text-[#c4a882] uppercase tracking-wide mb-3">
             지금 기분
           </label>
           <StickerSelector
             selected={record.sticker}
             onSelect={sticker => setRecord({ ...record, sticker: sticker || null })}
             compact
+            suggested={suggestedStickerIds}
           />
         </div>
       </section>
 
-      {/* ─── Step 2: 자유 일기 쓰기 ─── */}
+      {/* ── Step 2: 자유 일기 쓰기 ───────────────────────────────────────── */}
       <section className="mb-14">
-        <StepLabel n={2} title="일기 쓰기" />
+        <StepLabel n={2} title="자유 일기 쓰기" />
         <p className="text-sm text-[#b5a396] font-serif mb-5 -mt-2">
-          오늘 하루를 자유롭게 써내려가세요. 쓰고 나면 자동으로 정리해드려요.
+          형식 없이 자유롭게 써내려가세요 — 쓰고 나면 앱이 자동으로 오늘을 읽어드립니다
         </p>
         <JournalSection
           freeDiary={record.freeDiary ?? ""}
@@ -186,7 +202,7 @@ export default function TodayPage() {
         />
       </section>
 
-      {/* ─── Step 3: 자동 정리 ─── */}
+      {/* ── Step 3: 자동 분석 결과 ───────────────────────────────────────── */}
       <AnimatePresence>
         {(isAnalyzing || record.summaryGenerated) && (
           <motion.section
@@ -197,7 +213,7 @@ export default function TodayPage() {
             transition={{ duration: 0.45, ease: "easeOut" }}
             className="mb-14"
           >
-            <StepLabel n={3} title="자동 정리" />
+            <StepLabel n={3} title="자동 분석 결과" />
             <AiSummary
               analysis={record.analysis}
               isVisible={record.summaryGenerated}
@@ -207,7 +223,7 @@ export default function TodayPage() {
         )}
       </AnimatePresence>
 
-      {/* ─── Step 4: 하루 마무리 ─── */}
+      {/* ── Step 4: 하루 마무리 ──────────────────────────────────────────── */}
       <AnimatePresence>
         {record.summaryGenerated && !isAnalyzing && (
           <motion.section

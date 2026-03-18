@@ -2,12 +2,25 @@ import { type Closing } from "@/lib/storage";
 import { Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const FIELDS: { key: keyof Closing; label: string; placeholder: string; rows?: number }[] = [
+const FIELDS: {
+  key: keyof Closing;
+  label: string;
+  placeholder: string;
+  rows?: number;
+  hint?: string;
+}[] = [
   {
     key: "oneSentence",
     label: "하루 한마디",
     placeholder: "오늘을 한 문장으로 표현한다면...",
     rows: 2,
+  },
+  {
+    key: "editSuggestion",
+    label: "첨삭 제안",
+    placeholder: "오늘 일기를 조금 다듬어볼게요. 자동으로 채워드릴게요...",
+    rows: 3,
+    hint: "일기 내용을 바탕으로 자동으로 정리해드려요",
   },
   {
     key: "affirmation",
@@ -18,7 +31,7 @@ const FIELDS: { key: keyof Closing; label: string; placeholder: string; rows?: n
   {
     key: "praise",
     label: "자기칭찬",
-    placeholder: "오늘 내가 잘한 점은...",
+    placeholder: "오늘 내가 가장 잘한 점은...",
     rows: 2,
   },
   {
@@ -38,8 +51,7 @@ interface Props {
 
 export function ClosingSection({ closing, onChange, onSuggest, hasSuggestion }: Props) {
   return (
-    <div className="space-y-5">
-      {/* Suggest button */}
+    <div className="space-y-4">
       {hasSuggestion && (
         <div className="flex justify-end">
           <button
@@ -52,17 +64,22 @@ export function ClosingSection({ closing, onChange, onSuggest, hasSuggestion }: 
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {FIELDS.map(({ key, label, placeholder, rows = 2 }) => (
-          <ClosingField
-            key={key}
-            label={label}
-            value={closing[key]}
-            placeholder={placeholder}
-            rows={rows}
-            onChange={v => onChange({ ...closing, [key]: v })}
-          />
-        ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {FIELDS.map(({ key, label, placeholder, rows = 2, hint }) => {
+          const isWide = key === "editSuggestion" || key === "oneSentence";
+          return (
+            <ClosingField
+              key={key}
+              label={label}
+              value={closing[key] ?? ""}
+              placeholder={placeholder}
+              rows={rows}
+              hint={hint}
+              wide={isWide}
+              onChange={v => onChange({ ...closing, [key]: v })}
+            />
+          );
+        })}
       </div>
     </div>
   );
@@ -73,31 +90,37 @@ function ClosingField({
   value,
   placeholder,
   rows,
+  hint,
+  wide,
   onChange,
 }: {
   label: string;
   value: string;
   placeholder: string;
   rows: number;
+  hint?: string;
+  wide?: boolean;
   onChange: (v: string) => void;
 }) {
-  const isEmpty = !value.trim();
   return (
-    <div className="rounded-2xl bg-white/60 border border-[#e8e4db] overflow-hidden transition-all hover:border-[#d4c8bc]">
-      <div className="px-4 pt-3 pb-1">
+    <div className={cn(
+      "rounded-2xl bg-white/60 border border-[#e8e4db] overflow-hidden hover:border-[#d4c8bc] transition-colors",
+      wide && "sm:col-span-2"
+    )}>
+      <div className="px-4 pt-3 pb-1 flex items-center justify-between">
         <label className="text-[11px] font-semibold text-[#c4a882] tracking-wide uppercase">
           {label}
         </label>
+        {hint && (
+          <span className="text-[10px] text-[#d5ccc4]">{hint}</span>
+        )}
       </div>
       <textarea
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
-        className={cn(
-          "w-full px-4 pb-4 pt-1 text-[14px] font-serif leading-relaxed bg-transparent resize-none focus:outline-none transition-colors",
-          isEmpty ? "text-[#c4b5a5] placeholder:text-[#d5ccc4]" : "text-[#3d2e25] placeholder:text-[#d5ccc4]"
-        )}
+        className="w-full px-4 pb-4 pt-1 text-[14px] font-serif leading-relaxed bg-transparent resize-none focus:outline-none text-[#3d2e25] placeholder:text-[#d5ccc4]"
       />
     </div>
   );

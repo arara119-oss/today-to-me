@@ -4,12 +4,13 @@ import { format } from "date-fns";
 import { ko } from "date-fns/locale";
 import { Search, Loader2, Calendar as CalendarIcon } from "lucide-react";
 import { storage, type DailyRecord } from "@/lib/storage";
+import { STICKERS } from "@/components/sticker-selector";
 import { motion } from "framer-motion";
 
-const STICKER_EMOJIS: Record<string, string> = {
-  "평온함": "🌿", "몰입": "🔥", "감정기복": "🌊", "회복": "🌱",
-  "뿌듯함": "✨", "혼란": "🌀", "감사": "🙏", "버팀": "🪨", "희망": "🌅"
-};
+function getStickerEmoji(id: string | null): string {
+  if (!id) return "";
+  return STICKERS.find(s => s.id === id)?.emoji ?? "";
+}
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
@@ -84,7 +85,7 @@ export default function SearchPage() {
         ) : (
           results.map((record, index) => {
             const dateObj = new Date(record.date);
-            const stickerEmoji = record.sticker ? STICKER_EMOJIS[record.sticker] : null;
+            const stickerEmoji = getStickerEmoji(record.sticker);
             
             // Find matched closing if it exists
             const matchedClosing = Object.values(record.closing).find(val => val.toLowerCase().includes(debouncedQuery.toLowerCase()));
@@ -101,7 +102,7 @@ export default function SearchPage() {
                     <div className="flex items-center gap-3 mb-3 text-muted-foreground group-hover:text-primary transition-colors">
                       <CalendarIcon className="w-4 h-4" />
                       <span className="font-medium text-sm">{format(dateObj, 'yyyy년 M월 d일', { locale: ko })}</span>
-                      {stickerEmoji && (
+                      {stickerEmoji && record.sticker && (
                         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-muted/50 text-xs">
                           <span>{stickerEmoji}</span>
                           <span className="text-foreground/80">{record.sticker}</span>
